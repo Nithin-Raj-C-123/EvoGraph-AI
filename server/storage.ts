@@ -1,38 +1,49 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { tasks, iterations, type InsertTask, type Task, type Iteration, type InsertIteration, type TaskWithIterationsResponse } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createTask(task: InsertTask): Promise<Task>;
+  updateTask(id: number, updates: Partial<InsertTask> & { finalOutput?: string; finalScore?: number; iterationsCount?: number; status?: string }): Promise<Task>;
+  getTasks(): Promise<Task[]>;
+  getTaskWithIterations(id: number): Promise<TaskWithIterationsResponse | undefined>;
+  createIteration(iteration: InsertIteration): Promise<Iteration>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async createTask(task: InsertTask): Promise<Task> {
+    const [newTask] = await db.insert(tasks).values(task).returning();
+    return newTask;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async updateTask(id: number, updates: Partial<InsertTask> & { finalOutput?: string; finalScore?: number; iterationsCount?: number; status?: string }): Promise<Task> {
+    const [updatedTask] = await db.update(tasks)
+      .set(updates)
+      .where(eq(tasks.id, id))
+      .returning();
+    return updatedTask;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getTasks(): Promise<Task[]> {
+    return await db.select().from(tasks).orderBy(desc(tasks.createdAt));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getTaskWithIterations(id: number): Promise<TaskWithIterationsResponse | undefined> {
+    const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
+    if (!task) return undefined;
+
+    const taskIterations = await db.select().from(iterations).where(eq(iterations.taskId, id)).orderBy(iterations.iterationNumber);
+
+    return {
+      ...task,
+      iterations: taskIterations,
+    };
+  }
+
+  async createIteration(iteration: InsertIteration): Promise<Iteration> {
+    const [newIteration] = await db.insert(iterations).values(iteration).returning();
+    return newIteration;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

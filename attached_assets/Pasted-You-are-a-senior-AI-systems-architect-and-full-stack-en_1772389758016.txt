@@ -1,0 +1,249 @@
+You are a senior AI systems architect and full-stack engineer.
+
+Build a complete production-ready AI web application called:
+
+EvoGraph AI – Recursive Self-Improving Intelligence System
+
+Goal:
+Create a LangGraph-based multi-agent AI system that:
+1. Executes a task
+2. Evaluates its own output
+3. Detects weaknesses
+4. Modifies its strategy
+5. Optimizes internal prompts
+6. Stores memory of failures
+7. Re-runs improved reasoning
+8. Iterates until confidence threshold reached
+
+This must be a FULL WORKING APP with:
+
+----------------------------------------
+TECH STACK
+----------------------------------------
+
+Backend:
+- Python 3.11
+- FastAPI
+- LangGraph
+- LangChain
+- OpenAI API
+- SQLite (memory storage)
+- Pydantic
+- Uvicorn
+
+Frontend:
+- React (Vite)
+- TailwindCSS
+- Framer Motion (for animations)
+- Lucide Icons
+- Axios
+- Zustand (state management)
+- Recharts (visual confidence graphs)
+
+Deployment:
+- Backend ready for Railway / Render
+- Frontend ready for Vercel
+- .env configuration support
+- README with setup instructions
+
+----------------------------------------
+CORE SYSTEM ARCHITECTURE
+----------------------------------------
+
+Implement LangGraph with cyclic recursive loop.
+
+Agents:
+
+1. TaskExecutorAgent
+   - Takes user task
+   - Produces structured output
+   - Uses decomposition reasoning
+
+2. PerformanceEvaluatorAgent
+   - Scores output (0-100)
+   - Detects logical flaws
+   - Detects hallucination risk
+   - Returns:
+        {
+          score,
+          weaknesses[],
+          reasoning_quality,
+          improvement_suggestions[]
+        }
+
+3. StrategyModifierAgent
+   - Uses evaluator feedback
+   - Adjusts reasoning plan
+   - Creates improved decomposition strategy
+
+4. PromptOptimizerAgent
+   - Updates system prompts dynamically
+   - Improves instructions
+   - Logs version history
+
+5. MemoryEvolutionModule
+   - Stores:
+        task
+        output
+        score
+        weaknesses
+        improved_prompt
+   - Detects recurring failure patterns
+   - Creates meta-strategy updates
+
+----------------------------------------
+LANGGRAPH FLOW
+----------------------------------------
+
+START → TaskExecutor → Evaluator → Decision Node
+
+If score >= 85:
+    → END (return final output)
+
+Else:
+    → StrategyModifier
+    → PromptOptimizer
+    → TaskExecutor (retry with improved prompt)
+
+Limit max 5 iterations.
+
+Graph must be cyclic.
+
+----------------------------------------
+DATABASE STRUCTURE
+----------------------------------------
+
+SQLite tables:
+
+tasks:
+- id
+- input_task
+- final_output
+- final_score
+- iterations
+- created_at
+
+iterations:
+- id
+- task_id
+- iteration_number
+- output
+- score
+- weaknesses
+- improved_prompt
+- timestamp
+
+----------------------------------------
+API ENDPOINTS
+----------------------------------------
+
+POST /run-task
+    body: { task: string }
+    returns:
+    {
+      final_output,
+      final_score,
+      iterations,
+      improvement_history[]
+    }
+
+GET /task-history
+GET /task/{id}
+
+----------------------------------------
+FRONTEND REQUIREMENTS
+----------------------------------------
+
+Create a modern, animated dashboard UI.
+
+Pages:
+
+1. Home Page
+   - Hero section
+   - Animated gradient background
+   - Title: "EvoGraph AI"
+   - Subtitle: "Self-Improving Intelligence Engine"
+
+2. Task Runner Page
+   - Input box
+   - Run button (animated)
+   - Iteration timeline visualization
+   - Confidence score progress bar
+   - Animated iteration cards
+
+3. Analytics Page
+   - Graph of score improvements over iterations
+   - Failure pattern chart
+   - Prompt evolution viewer
+
+----------------------------------------
+UI ANIMATIONS
+----------------------------------------
+
+Use Framer Motion:
+
+- Fade in cards
+- Slide transitions
+- Button pulse while running
+- Progress bar animation
+- Graph growth animation
+
+Add glowing gradient buttons.
+Use glassmorphism UI style.
+
+----------------------------------------
+ADVANCED FEATURES
+----------------------------------------
+
+- Show iteration tree visually
+- Display old vs improved prompts
+- Show weakness tags
+- Show confidence trend chart
+- Auto-scroll to new iteration
+- Loading spinner with brain animation
+
+----------------------------------------
+CODE QUALITY
+----------------------------------------
+
+- Modular architecture
+- Separate agent files
+- Clean folder structure
+- Comments explaining graph flow
+- Error handling
+- Async FastAPI endpoints
+
+----------------------------------------
+SECURITY
+----------------------------------------
+
+- Use .env for API key
+- CORS configured
+- Input validation
+- Timeout protection
+
+----------------------------------------
+DELIVERABLE FORMAT
+----------------------------------------
+
+Output:
+
+1. Backend folder structure
+2. All backend files
+3. Frontend folder structure
+4. All frontend files
+5. package.json
+6. requirements.txt
+7. .env example
+8. Deployment instructions
+9. README
+10. How recursive logic works explanation
+
+Ensure code is complete and runnable.
+Do NOT skip files.
+Do NOT summarize.
+Provide full code.
+
+Make it production-level.
+Make UI premium and futuristic.
+Make system fully working.
